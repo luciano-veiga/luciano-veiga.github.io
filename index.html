@@ -1,0 +1,656 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <title>Luciano Veiga | Infraestrutura & Cloud</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #0f1117;
+            --bg-card2: #13151f;
+            --green: #00ff88;
+            --blue: #00aaff;
+            --purple: #7b2fff;
+            --text: #c8d6e5;
+            --text-dim: #8899aa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text);
+            font-family: 'Courier New', monospace;
+            overflow-x: hidden;
+        }
+
+        /* MATRIX BACKGROUND */
+        #matrix-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.05;
+            pointer-events: none;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            background: rgba(10,10,15,0.95);
+            border-bottom: 1px solid rgba(0,255,136,0.2);
+            padding: 1rem 2rem;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-logo {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--green);
+        }
+
+        .nav-logo span { color: var(--text); }
+
+        nav ul { list-style: none; display: flex; gap: 2rem; }
+        nav ul a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+        nav ul a:hover { color: var(--green); }
+
+        /* HERO */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 80px;
+            position: relative;
+        }
+
+        .hero-content { max-width: 700px; }
+
+        .hero-tag {
+            color: var(--green);
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .hero-tag::before { content: '> '; }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        h1 span { color: var(--green); }
+
+        .hero-subtitle {
+            font-size: 1rem;
+            color: var(--blue);
+            margin-bottom: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        .hero-desc {
+            color: var(--text-dim);
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            font-family: sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+        .btn {
+            padding: 0.75rem 1.75rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: #000;
+            font-weight: bold;
+        }
+
+        .btn-primary:hover { background: #00cc6a; transform: translateY(-2px); box-shadow: 0 0 20px rgba(0,255,136,0.4); }
+
+        .btn-outline {
+            border: 1px solid var(--blue);
+            color: var(--blue);
+            background: transparent;
+        }
+
+        .btn-outline:hover { background: rgba(0,170,255,0.1); transform: translateY(-2px); }
+
+        /* TERMINAL WIDGET */
+        .terminal {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #0d0d0d;
+            border: 1px solid rgba(0,255,136,0.3);
+            border-radius: 8px;
+            width: 380px;
+            font-size: 0.8rem;
+            box-shadow: 0 0 40px rgba(0,255,136,0.1);
+        }
+
+        .terminal-bar {
+            background: #1a1a1a;
+            padding: 0.5rem 1rem;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-red { background: #ff5f57; }
+        .dot-yellow { background: #febc2e; }
+        .dot-green { background: #28c840; }
+
+        .terminal-title { color: #666; font-size: 0.75rem; margin-left: auto; margin-right: auto; }
+
+        .terminal-body { padding: 1rem; line-height: 2; }
+        .terminal-body .prompt { color: var(--green); }
+        .terminal-body .cmd { color: var(--blue); }
+        .terminal-body .output { color: var(--text-dim); padding-left: 1rem; }
+        .terminal-body .highlight { color: var(--green); }
+
+        /* SECTIONS */
+        section { padding: 5rem 0; position: relative; z-index: 1; }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title span { color: var(--green); }
+
+        .section-line {
+            width: 60px;
+            height: 2px;
+            background: var(--green);
+            margin-bottom: 3rem;
+        }
+
+        /* ABOUT */
+        #about { background: var(--bg-card); }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .about-text { font-family: sans-serif; line-height: 1.9; color: var(--text-dim); font-size: 0.95rem; }
+        .about-text p { margin-bottom: 1rem; }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: var(--bg-dark);
+            border: 1px solid rgba(0,255,136,0.15);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .stat-card:hover { border-color: var(--green); }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--green);
+        }
+
+        .stat-label { color: var(--text-dim); font-size: 0.8rem; margin-top: 0.25rem; font-family: sans-serif; }
+
+        /* SKILLS */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .skill-item { margin-bottom: 1.2rem; }
+
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+        }
+
+        .skill-name { color: var(--text); }
+        .skill-pct { color: var(--green); }
+
+        .skill-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), var(--blue));
+            border-radius: 3px;
+            width: 0;
+            transition: width 1.5s ease;
+        }
+
+        /* PROJECTS */
+        #projects { background: var(--bg-card); }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .project-card {
+            background: var(--bg-dark);
+            border: 1px solid rgba(0,170,255,0.15);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .project-card:hover {
+            border-color: var(--blue);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0,170,255,0.1);
+        }
+
+        .project-icon { font-size: 2rem; margin-bottom: 1rem; }
+
+        .project-title {
+            font-size: 1rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-desc {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            line-height: 1.7;
+            font-family: sans-serif;
+            margin-bottom: 1rem;
+        }
+
+        .project-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+        .tag {
+            background: rgba(0,255,136,0.1);
+            color: var(--green);
+            padding: 0.2rem 0.6rem;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            border: 1px solid rgba(0,255,136,0.2);
+        }
+
+        /* CONTACT */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .contact-info { font-family: sans-serif; }
+        .contact-info p { color: var(--text-dim); line-height: 1.8; margin-bottom: 2rem; }
+
+        .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+
+        .contact-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .contact-link:hover {
+            border-color: var(--green);
+            color: var(--green);
+            background: rgba(0,255,136,0.05);
+        }
+
+        .contact-link-icon { font-size: 1.2rem; width: 30px; text-align: center; }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        footer span { color: var(--green); }
+
+        /* SCROLL ANIMATION */
+        .fade-in { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 900px) {
+            .terminal { display: none; }
+            .about-grid, .contact-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- MATRIX CANVAS -->
+<canvas id="matrix-bg"></canvas>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-logo">Veiga<span>.tech</span></div>
+    <ul>
+        <li><a href="#about">Sobre</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projetos</a></li>
+        <li><a href="#contact">Contato</a></li>
+    </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+        <div class="hero-content">
+            <div class="hero-tag">Da operação à estratégia — em constante evolução.</div>
+            <h1>Luciano<br><span>Veiga</span></h1>
+            <div class="hero-subtitle">Gerente de Infraestrutura & Cloud | AWS | Cybersecurity</div>
+            <p class="hero-desc">
+                +7 anos na linha de frente da infraestrutura de redes em ISP.<br>
+                Do cabo ao container — conectando operações críticas com cloud computing.
+            </p>
+            <div class="hero-btns">
+                <a href="#contact" class="btn btn-primary">Entre em contato</a>
+                <a href="https://linkedin.com/in/lucianoveiga-ti" target="_blank" class="btn btn-outline">LinkedIn</a>
+            </div>
+        </div>
+
+        <div class="terminal">
+            <div class="terminal-bar">
+                <div class="dot dot-red"></div>
+                <div class="dot dot-yellow"></div>
+                <div class="dot dot-green"></div>
+                <span class="terminal-title">luciano@noc:~</span>
+            </div>
+            <div class="terminal-body">
+                <div><span class="prompt">$</span> <span class="cmd">whoami</span></div>
+                <div class="output highlight">Luciano Veiga da Silva</div>
+                <div><span class="prompt">$</span> <span class="cmd">cat role.txt</span></div>
+                <div class="output">Gerente de Infraestrutura</div>
+                <div><span class="prompt">$</span> <span class="cmd">uptime --experience</span></div>
+                <div class="output highlight">7+ anos em ISP</div>
+                <div><span class="prompt">$</span> <span class="cmd">ls certifications/</span></div>
+                <div class="output">AWS_CCP.cert</div>
+                <div class="output">AWS_SAA.cert</div>
+                <div><span class="prompt">$</span> <span class="cmd">ping status</span></div>
+                <div class="output highlight">ONLINE ● disponível</div>
+                <div><span class="prompt">$</span> <span class="cmd">_</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+    <div class="container">
+        <h2 class="section-title fade-in">// <span>Sobre</span> mim</h2>
+        <div class="section-line fade-in"></div>
+        <div class="about-grid">
+            <div class="about-text fade-in">
+                <p>Há mais de 7 anos atuo na linha de frente da infraestrutura de redes em ISP, liderando equipes técnicas e garantindo que operações críticas funcionem com alta disponibilidade — mesmo sob pressão, mesmo em crises, mesmo à meia-noite.</p>
+                <p>Essa trajetória me deu algo que vai além das certificações: a capacidade de tomar decisões rápidas em ambientes de alta demanda, com impacto direto no usuário final.</p>
+                <p>Estou conectando minha base sólida em redes e operações com Cloud Computing e Cybersecurity, porque acredito que o profissional mais valioso não é só o que entende de nuvem, mas o que entende como a infraestrutura toda se conecta — do cabo ao container.</p>
+                <p>Graduando em Análise e Desenvolvimento de Sistemas (UniCesumar, 2026) com certificações AWS ativas.</p>
+            </div>
+            <div class="about-stats fade-in">
+                <div class="stat-card">
+                    <div class="stat-number">7+</div>
+                    <div class="stat-label">Anos de experiência</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">2</div>
+                    <div class="stat-label">Certificações AWS</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Alta disponibilidade</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">ISP</div>
+                    <div class="stat-label">Ambiente crítico</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+    <div class="container">
+        <h2 class="section-title fade-in">// <span>Skills</span> técnicas</h2>
+        <div class="section-line fade-in"></div>
+        <div class="skills-grid">
+            <div class="fade-in">
+                <div class="skill-item">
+                    <div class="skill-header"><span class="skill-name">Redes / TCP-IP</span><span class="skill-pct">100%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="100"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-header"><span class="skill-name">AWS Cloud</span><span class="skill-pct">90%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-header"><span class="skill-name">Linux</span><span class="skill-pct">90%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-header"><span class="skill-name">Cybersecurity</span><span class="skill-pct">90%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
+                </div>
+            </div>
+            <div class="fade-in">
+                <div class="skill-item">
+                    <div class="skill-header"><span class="skill-name">Zabbix</span><span class="skill-pct">80%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-header"><span class="skill-name">Grafana</span><span class="skill-pct">80%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-header"><span class="skill-name">DevOps</span><span class="skill-pct">80%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-header"><span class="skill-name">Docker</span><span class="skill-pct">70%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="70"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+    <div class="container">
+        <h2 class="section-title fade-in">// <span>Projetos</span> & experiências</h2>
+        <div class="section-line fade-in"></div>
+        <div class="projects-grid">
+            <div class="project-card fade-in">
+                <div class="project-icon">🔒</div>
+                <div class="project-title">DevSecOps & GitLab</div>
+                <div class="project-desc">Configuração de ambiente DevSecOps com GitLab em container Docker, gerenciamento de repositórios, grupos e usuários. Parte da especialização Hackers do Bem.</div>
+                <div class="project-tags">
+                    <span class="tag">Docker</span>
+                    <span class="tag">GitLab</span>
+                    <span class="tag">DevSecOps</span>
+                    <span class="tag">Linux</span>
+                </div>
+            </div>
+            <div class="project-card fade-in">
+                <div class="project-icon">📡</div>
+                <div class="project-title">Infraestrutura ISP</div>
+                <div class="project-desc">Gestão operacional e estratégica de infraestrutura de redes em ISP de médio porte. Liderança técnica em cenários de baixa tolerância a falhas e alta disponibilidade.</div>
+                <div class="project-tags">
+                    <span class="tag">Redes</span>
+                    <span class="tag">VLANs</span>
+                    <span class="tag">BGP</span>
+                    <span class="tag">NOC</span>
+                </div>
+            </div>
+            <div class="project-card fade-in">
+                <div class="project-icon">☁️</div>
+                <div class="project-title">Cloud AWS</div>
+                <div class="project-desc">Arquitetura e operações em Cloud com foco em AWS. Certificações Cloud Practitioner e Solutions Architect Associate. Integração de infraestrutura on-premise com cloud.</div>
+                <div class="project-tags">
+                    <span class="tag">AWS</span>
+                    <span class="tag">EC2</span>
+                    <span class="tag">S3</span>
+                    <span class="tag">VPC</span>
+                </div>
+            </div>
+            <div class="project-card fade-in">
+                <div class="project-icon">📊</div>
+                <div class="project-title">Monitoramento & Observabilidade</div>
+                <div class="project-desc">Implementação de ambientes de monitoramento com Zabbix e Grafana em data centers. Dashboards, alertas e métricas para garantir visibilidade operacional 24/7.</div>
+                <div class="project-tags">
+                    <span class="tag">Zabbix</span>
+                    <span class="tag">Grafana</span>
+                    <span class="tag">Data Center</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+    <div class="container">
+        <h2 class="section-title fade-in">// <span>Contato</span></h2>
+        <div class="section-line fade-in"></div>
+        <div class="contact-grid">
+            <div class="contact-info fade-in">
+                <p>Sempre aberto a trocar ideias, colaborar em projetos e expandir minha rede com profissionais de Cloud, Infraestrutura e Segurança.</p>
+                <p>Se você tem um desafio interessante em infraestrutura, cloud ou segurança — vamos conversar!</p>
+            </div>
+            <div class="contact-links fade-in">
+                <a href="mailto:veiga.luciano@gmail.com" class="contact-link">
+                    <span class="contact-link-icon">📧</span>
+                    veiga.luciano@gmail.com
+                </a>
+                <a href="https://linkedin.com/in/lucianoveiga-ti" target="_blank" class="contact-link">
+                    <span class="contact-link-icon">💼</span>
+                    linkedin.com/in/lucianoveiga-ti
+                </a>
+                <a href="https://github.com/luciano-veiga" target="_blank" class="contact-link">
+                    <span class="contact-link-icon">🐙</span>
+                    github.com/luciano-veiga
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <p>© 2026 <span>Luciano Veiga</span> · Desenvolvido com foco em performance e segurança</p>
+</footer>
+
+<script>
+// MATRIX EFFECT
+const canvas = document.getElementById('matrix-bg');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+const cols = Math.floor(canvas.width / 20);
+const drops = Array(cols).fill(1);
+function drawMatrix() {
+    ctx.fillStyle = 'rgba(0,0,0,0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#00ff88';
+    ctx.font = '15px monospace';
+    drops.forEach((y, i) => {
+        const text = String.fromCharCode(0x30A0 + Math.random() * 96);
+        ctx.fillText(text, i * 20, y * 20);
+        if (y * 20 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+    });
+}
+setInterval(drawMatrix, 50);
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+// SKILL BARS ANIMATION
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            entry.target.querySelectorAll('.skill-fill').forEach(bar => {
+                bar.style.width = bar.dataset.width + '%';
+            });
+        }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// SMOOTH SCROLL
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    });
+});
+</script>
+</body>
+</html>
