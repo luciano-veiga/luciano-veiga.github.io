@@ -3,6 +3,7 @@
 Site pessoal de **Luciano Veiga**, profissional de NOC e redes,
 estudando para o CCNA.
 
+
 Aqui reúno minha apresentação, experiência, certificações e projetos
 em redes, cloud AWS e segurança.
 
